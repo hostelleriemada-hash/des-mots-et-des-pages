@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réécrire · Livret 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--c:#637d58;--bg:color-mix(in srgb,var(--c) 30%,#0e0d0c);--bar:color-mix(in srgb,var(--c) 22%,#0b0a09);--ink:#f4efe8;--dim:#cbbfb3;--top:64px;--foot:76px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--c) 55%,#1a1816) 0%,var(--bg) 70%);color:var(--ink);font:16px/1.4 "Source Sans 3",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+header{height:var(--top);display:flex;align-items:center;gap:14px;padding:0 max(16px,env(safe-area-inset-left));flex:none}
+header .num{text-decoration:none;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#f6efe4;color:var(--c);font:700 20px/1 Fraunces,Georgia,serif}
+header h1{margin:0;font:700 clamp(18px,2.6vw,24px)/1.1 Fraunces,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header p{margin:2px 0 0;color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;display:grid;place-items:center;padding:4px 12px;min-height:0}
+#stage{width:min(100%,calc((100dvh - var(--top) - var(--foot) - 16px) * 1.4096));position:relative}
+@media(max-width:699px){#stage{width:min(100%,calc((100dvh - var(--top) - var(--foot) - 16px) * 0.7048))}}
+#book{margin:0 auto}
+.page{background:#fff;overflow:hidden}
+.page img{width:100%;height:100%;display:block;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.stf__parent{filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+footer{height:var(--foot);flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px max(8px,env(safe-area-inset-bottom));background:var(--bar)}
+button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--ink);font:600 20px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+button:hover{background:rgba(255,255,255,.14)}
+button:focus-visible,input:focus-visible{outline:3px solid #f6efe4;outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+#range{flex:1;max-width:420px;accent-color:#f6efe4;height:44px}
+#where{flex:none;min-width:9.5em;text-align:center;font-size:15px;color:var(--dim)}
+#where b{color:var(--ink);font-weight:600}
+#hint{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);font-size:13px;color:var(--dim);white-space:nowrap;transition:opacity .6s}
+@media(max-width:520px){#range{display:none}#fs{display:none}#where{min-width:8em}}
+@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="num" href="/" title="Toute la collection" aria-label="Retour à la collection">4</a>
+  <div>
+    <h1>Réécrire</h1>
+    <p>L'Atelier des mots et des pages · Livret 4 · Jean Claude GONARD</p>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <div id="book"></div>
+    <div id="hint">Cliquez sur un coin, glissez du doigt ou utilisez les flèches du clavier</div>
+  </div>
+</main>
+<footer>
+  <button id="first" title="Couverture" aria-label="Revenir à la couverture">«</button>
+  <button id="prev" title="Page précédente" aria-label="Page précédente">‹</button>
+  <div id="where" aria-live="polite">Couverture</div>
+  <input id="range" type="range" min="1" max="102" value="1" aria-label="Aller à la page">
+  <button id="next" title="Page suivante" aria-label="Page suivante">›</button>
+  <button id="fs" title="Plein écran" aria-label="Plein écran">⤢</button>
+</footer>
+<script src="page-flip.js"></script>
+<script>
+{
+  const COUNT = 102;
+  const OFFSET = 8; // folio imprimé = page du PDF − 8
+  const book = document.getElementById('book');
+  const pad = i => String(i).padStart(3, '0');
+  book.innerHTML = Array.from({length: COUNT}, (_, k) => {
+    const i = k + 1, hard = (i === 1 || i === COUNT) ? ' data-density="hard"' : '';
+    return `<div class="page"${hard}><img data-src="p/p-${pad(i)}.jpg" alt="Page ${i}"></div>`;
+  }).join('');
+  const imgs = [...book.querySelectorAll('img')];
+  const load = idx => {
+    for (let j = Math.max(0, idx - 4); j <= Math.min(COUNT - 1, idx + 7); j++) {
+      const im = imgs[j];
+      if (!im.src) im.src = im.dataset.src;
+    }
+  };
+
+  const pf = new St.PageFlip(book, {
+    width: 420, height: 595, size: 'stretch',
+    minWidth: 300, maxWidth: 1400, minHeight: 425, maxHeight: 1984,
+    showCover: true, usePortrait: true, mobileScrollSupport: false,
+    maxShadowOpacity: 0.45, flippingTime: 700, drawShadow: true,
+    swipeDistance: 20, autoSize: true
+  });
+  load(0);
+  pf.loadFromHTML(book.querySelectorAll('.page'));
+
+  const where = document.getElementById('where');
+  const range = document.getElementById('range');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const first = document.getElementById('first');
+  const label = i => {           // i : page du PDF, à partir de 1
+    if (i === 1) return 'Couverture';
+    if (i === COUNT) return '4<sup>e</sup> de couverture';
+    if (i > OFFSET) return 'p. ' + (i - OFFSET);
+    return '';
+  };
+  const show = idx => {
+    load(idx);
+    const i = idx + 1;
+    let a = i, b = i;
+    if (pf.getOrientation() === 'landscape' && i > 1 && i < COUNT) {
+      a = i % 2 === 0 ? i : i - 1; b = Math.min(a + 1, COUNT);
+    }
+    const la = label(a), lb = label(b);
+    let txt = la;
+    if (a !== b) {
+      if (la.startsWith('p. ') && lb.startsWith('p. ')) txt = 'p. ' + (a - OFFSET) + '–' + (b - OFFSET);
+      else txt = lb || la;
+    }
+    where.innerHTML = txt ? `<b>${txt}</b>` : `<b>Pages d'ouverture</b>`;
+    range.value = i;
+    prev.disabled = first.disabled = idx === 0;
+    next.disabled = idx >= COUNT - 1 || (pf.getOrientation() === 'landscape' && b >= COUNT);
+  };
+  pf.on('flip', e => show(e.data));
+  pf.on('changeOrientation', () => show(pf.getCurrentPageIndex()));
+  pf.on('init', () => show(pf.getCurrentPageIndex()));
+  show(0);
+
+  prev.addEventListener('click', () => pf.flipPrev());
+  next.addEventListener('click', () => pf.flipNext());
+  first.addEventListener('click', () => { pf.turnToPage(0); show(0); });
+  range.addEventListener('input', () => { const t = range.value - 1; load(t); pf.turnToPage(t); show(pf.getCurrentPageIndex()); });
+  document.getElementById('fs').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (e) {}
+  });
+  addEventListener('keydown', e => {
+    if (e.target === range) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); pf.flipNext(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); pf.flipPrev(); }
+    else if (e.key === 'Home') { pf.turnToPage(0); show(0); }
+    else if (e.key === 'End') { pf.turnToPage(COUNT - 1); show(COUNT - 1); }
+  });
+  const hint = document.getElementById('hint');
+  setTimeout(() => hint.style.opacity = 0, 6000);
+}
+</script>
+</body>
+</html>
