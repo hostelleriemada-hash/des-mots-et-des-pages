@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L'Atelier des mots et des pages · Jean Claude GONARD</title>
-<meta name="description" content="L'Atelier des mots et des pages, collection de sept livrets de Jean Claude GONARD pour écrire son livre, à feuilleter en ligne.">
+<meta name="description" content="L'Atelier des mots et des pages, collection de sept livrets de Jean Claude GONARD pour écrire son livre, et le Manuel du bêta-lecteur, à feuilleter en ligne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
@@ -23,6 +23,9 @@ main{max-width:1100px;margin:0 auto;padding:16px 20px 56px;display:grid;grid-tem
 .n{color:var(--c);font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
 .card b{font:700 21px/1.2 Fraunces,Georgia,serif}
 .s{color:#6b6157;font-size:15px}
+.also{max-width:1100px;margin:0 auto;padding:0 20px 56px;text-align:center}
+.also h2{margin:0;font:700 clamp(24px,3.5vw,32px)/1.2 Fraunces,Georgia,serif}
+.also .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px;margin-top:28px;text-align:left}
 footer{text-align:center;color:#6b6157;font-size:14px;padding:0 20px 40px}
 </style>
 </head>
@@ -55,6 +58,15 @@ footer{text-align:center;color:#6b6157;font-size:14px;padding:0 20px 40px}
   <img src="/livret-7/p/p-001.jpg" alt="Couverture du livret 7, Écrire un roman" loading="lazy" width="300" height="425">
   <span class="n">Livret 7</span><b>Écrire un roman</b><span class="s">Personnages, intrigue, univers</span></a>
 </main>
+<section class="also">
+  <h2>Du même auteur</h2>
+  <div class="rule"></div>
+  <div class="grid">
+<a class="card" href="/manuel-beta-lecteur/" style="--c:#8a6d1f">
+  <img src="/manuel-beta-lecteur/p/p-001.jpg" alt="Couverture du Manuel du bêta-lecteur" loading="lazy" width="300" height="425">
+  <span class="n">Hors collection</span><b>Manuel du bêta-lecteur</b><span class="s">Guide pratique pour lire, analyser et accompagner un manuscrit</span></a>
+  </div>
+</section>
 <footer>Les Éditions de L'HOSTELLERIE · 2026</footer>
 </body>
 </html>
